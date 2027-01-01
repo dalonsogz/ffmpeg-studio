@@ -1,5 +1,5 @@
-param(
-    [string]$Version = "1.0.0",
+﻿param(
+    [string]$Version = "1.0.1",
     [string]$FfmpegDir,
     [string]$DistPath = "dist",
     [switch]$SkipInstaller,
@@ -9,15 +9,17 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
+$env:FFGUI_NO_PAUSE = "1"
 
 function Write-Step([string]$text) {
     Write-Host ""
     Write-Host "=== $text ===" -ForegroundColor Cyan
 }
 
-Write-Step "Python"
-python --version
-python -m pip install --quiet --disable-pip-version-check -r requirements.txt -r requirements-dev.txt
+Write-Step "Entorno virtual"
+& (Join-Path $root "tools\ensure-venv.ps1")
+$py = Join-Path $root ".venv\Scripts\python.exe"
+& $py --version
 
 Write-Step "FFmpeg"
 if (-not $FfmpegDir) {
@@ -70,7 +72,7 @@ else {
 }
 
 Write-Step "Pruebas"
-python -m unittest discover -s tests -v
+& $py -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) {
     throw "Las pruebas fallaron."
 }

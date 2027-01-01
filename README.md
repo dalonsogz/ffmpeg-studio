@@ -64,11 +64,18 @@ Extras que ya incluye:
 
 - Windows 10/11 con **WebView2** (viene preinstalado en Windows 11; en Windows 10 se instala solo
   con Edge actualizado).
-- **Python 3.10 o superior** (solo si ejecutas el código; con el `.exe` no hace falta).
+- **Python 3.10–3.13** (recomendado 3.10; solo si ejecutas el código o compilas; con el `.exe` no
+  hace falta). El `python` predeterminado del sistema puede ser cualquier otro: los scripts crean su
+  propio entorno virtual `.venv` y eligen un intérprete compatible.
 - Una build de **FFmpeg** con `ffmpeg.exe` y `ffprobe.exe` (probado con `N-128532`, GPLv3).
 
+No instales nada a mano: la primera vez que ejecutes `FFmpeg Studio.bat`, `build.bat` o
+`tools\run-ci.ps1` se crea `.venv` y se instalan las dependencias (`requirements.txt` y
+`requirements-dev.txt`) dentro. Para gestionarlo directamente:
+
 ```bat
-pip install -r requirements.txt
+powershell -ExecutionPolicy Bypass -File tools\ensure-venv.ps1           :: crear/actualizar
+powershell -ExecutionPolicy Bypass -File tools\ensure-venv.ps1 -Rebuild  :: borrar y recrear
 ```
 
 La app busca FFmpeg en este orden: ajuste guardado → `..\ffmpeg-master-latest-win64-gpl\bin\`
@@ -213,8 +220,7 @@ Decisiones que conviene conocer:
 ## Empaquetado (.exe)
 
 ```bat
-pip install -r requirements-dev.txt
-build.bat            :: versión sin consola
+build.bat            :: versión sin consola (prepara .venv si hace falta)
 build.bat console    :: con consola, para diagnosticar
 ```
 
@@ -227,6 +233,8 @@ los presets, el icono y (si existe junto al proyecto) `ffmpeg\bin\`.
 
 Detalles que importan:
 
+- **Entorno virtual**: PyInstaller y las dependencias se usan siempre desde `.venv`, nunca del Python
+  global. Si el paquete se generara sin `webview`, `build.bat` lo detecta y aborta.
 - **`FFmpegStudio.exe.config`** habilita `loadFromRemoteSources`. Sin él, .NET se niega a cargar
   `Python.Runtime.dll` cuando la carpeta está en una unidad de red (o en `D:` en este equipo) y la
   app muere con `Failed to resolve Python.Runtime.Loader.Initialize`. Por eso el `.config` debe

@@ -22,11 +22,9 @@ jobs:
           python-version: "3.10"
           cache: pip
 
-      - name: Instalar dependencias
+      - name: Crear entorno virtual e instalar dependencias
         shell: pwsh
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-dev.txt
+        run: .\tools\ensure-venv.ps1
 
       - name: Caché de FFmpeg
         id: ffmpeg-cache
@@ -82,10 +80,12 @@ jobs:
 
       - name: Ejecutar las pruebas
         shell: pwsh
-        run: python -m unittest discover -s tests -v
+        run: .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 
       - name: Compilar el ejecutable
         shell: pwsh
+        env:
+          FFGUI_NO_PAUSE: "1"
         run: .\build.bat
 
       - name: Guardar el portable

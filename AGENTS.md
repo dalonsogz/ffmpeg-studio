@@ -34,6 +34,8 @@ Para reutilizarlo en otro proyecto, cópialo en su raíz y borra las secciones q
 
 ## Empaquetado
 
+- Compila siempre desde el entorno virtual local `.venv` (`tools\ensure-venv.ps1`), nunca desde el
+  Python global del PATH: aquí el global es 3.14 y generó un paquete sin `pywebview`.
 - PyInstaller **onedir plano** (`--contents-directory "."`), `--noupx`, runtime hook para
   pythonnet/WebView2 y `.exe.config` copiado al lado.
 - Nunca ejecutes el `.exe` de `build\`: es intermedio y falla con `Failed to load Python DLL`.
