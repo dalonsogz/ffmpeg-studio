@@ -252,6 +252,16 @@ Detalles que importan:
   `..\ffmpeg-master-latest-win64-gpl\bin`. Sirve para CI o para otra instalación de FFmpeg.
 - `FFGUI_DISTPATH`: carpeta de salida de PyInstaller. Útil si `dist\` está bloqueada por otro proceso.
 
+### Limpieza
+
+```bat
+clean.cmd            :: borra build\, dist\, installer\Output\, .tmp\, *.spec y caches; conserva .venv
+clean.cmd all        :: borra también .venv y herramientas descargadas (tools\ffmpeg, NSIS portable...)
+clean.cmd /nopause   :: no se detiene al final
+```
+
+No toca el código fuente, `.git`, `docs`, `tests`, `presets.json` ni la configuración.
+
 ## Instalador
 
 ```bat
